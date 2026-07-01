@@ -125,6 +125,7 @@ def cmd_check_coverage(args) -> int:
             specs_dir=Path(args.specs_dir) if args.specs_dir else None,
             tests_dir=Path(args.tests_dir) if args.tests_dir else None,
             min_coverage=merged_config["min_coverage"],
+            requirement_id_pattern=merged_config.get("requirement_id_pattern"),
         )
 
         # Run linter
