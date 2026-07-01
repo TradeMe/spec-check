@@ -174,11 +174,17 @@ class SpecExtractor:
     REQ_ID_PATTERN = re.compile(r"\*\*([A-Z]+-\d{3})\*\*:")
     METADATA_PATTERN = re.compile(r"\*\*([^*]+)\*\*:\s*(.+)")
 
-    def __init__(self, file_path: Path):
+    def __init__(self, file_path: Path, req_id_pattern: str | None = None):
         self.file_path = file_path
         self.md = MarkdownIt()
         self.document = MarkdownDocument(file_path=file_path)
         self._in_code_block = False
+        # Requirement-ID regex. Defaults to the built-in single-segment pattern
+        # (e.g. **REQ-001**:), but can be overridden to support multi-segment IDs
+        # such as **REQ-DATA-001**: via configuration (gh-51).
+        self.req_id_pattern = (
+            re.compile(req_id_pattern) if req_id_pattern else self.REQ_ID_PATTERN
+        )
 
     def parse(self, content: str) -> MarkdownDocument:
         """Parse markdown content and extract spec information.
@@ -270,7 +276,7 @@ class SpecExtractor:
             if token.type == "fence" or token.type == "code_block":
                 # Check if requirement patterns exist in code blocks (for tracking)
                 if token.content:
-                    for match in self.REQ_ID_PATTERN.finditer(token.content):
+                    for match in self.req_id_pattern.finditer(token.content):
                         req_id = match.group(1)
                         fully_qualified = f"{spec_id}/{req_id}"
                         requirements.append(
@@ -288,7 +294,7 @@ class SpecExtractor:
 
             # Extract from inline content (regular markdown text)
             if token.type == "inline" and token.content:
-                for match in self.REQ_ID_PATTERN.finditer(token.content):
+                for match in self.req_id_pattern.finditer(token.content):
                     req_id = match.group(1)
                     fully_qualified = f"{spec_id}/{req_id}"
 
@@ -348,7 +354,9 @@ class SpecExtractor:
         return headings
 
 
-def parse_markdown_file(file_path: Path) -> MarkdownDocument:
+def parse_markdown_file(
+    file_path: Path, req_id_pattern: str | None = None
+) -> MarkdownDocument:
     """Parse a markdown file and return a MarkdownDocument.
 
     This is the main entry point for parsing specification files.
@@ -365,5 +373,5 @@ def parse_markdown_file(file_path: Path) -> MarkdownDocument:
         >>> print(f"Requirements: {doc.get_requirement_ids()}")
     """
     content = file_path.read_text(encoding="utf-8")
-    extractor = SpecExtractor(file_path)
+    extractor = SpecExtractor(file_path, req_id_pattern)
     return extractor.parse(content)

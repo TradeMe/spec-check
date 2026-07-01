@@ -74,6 +74,30 @@ Content here.
         assert "SPEC-100/NFR-001" in req_ids
         assert len(req_ids) == 3
 
+    def test_configurable_multi_segment_requirement_ids(self):
+        """A custom req_id_pattern enables multi-segment IDs (gh-51)."""
+        content = """# Test Spec
+
+**ID**: SPEC-100
+
+**REQ-DATA-001**: Multi-segment data requirement.
+
+**SYS-API-007**: Multi-segment API requirement.
+
+**REQ-001**: A single-segment requirement.
+"""
+        # Default pattern: only the single-segment ID is matched (unchanged).
+        default_ids = SpecExtractor(Path("test.md")).parse(content).get_requirement_ids()
+        assert default_ids == {"SPEC-100/REQ-001"}
+
+        # Custom pattern: the multi-segment IDs are now matched.
+        custom = SpecExtractor(
+            Path("test.md"), req_id_pattern=r"\*\*([A-Z]+-[A-Z]+-\d+)\*\*:"
+        ).parse(content)
+        custom_ids = custom.get_requirement_ids()
+        assert "SPEC-100/REQ-DATA-001" in custom_ids
+        assert "SPEC-100/SYS-API-007" in custom_ids
+
     def test_requirements_in_code_blocks_excluded_by_default(self):
         """Test that requirements in code blocks are NOT included by default."""
         content = """# Test Spec

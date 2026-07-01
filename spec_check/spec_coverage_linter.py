@@ -72,6 +72,7 @@ class SpecCoverageLinter:
         tests_dir: Path | None = None,
         root_dir: Path | None = None,
         min_coverage: float = 100.0,
+        requirement_id_pattern: str | None = None,
     ):
         """Initialize the spec coverage linter.
 
@@ -80,11 +81,14 @@ class SpecCoverageLinter:
             tests_dir: Directory containing test files (default: root_dir/tests)
             root_dir: Root directory of the project (default: current directory)
             min_coverage: Minimum acceptable coverage percentage (default: 100.0)
+            requirement_id_pattern: Optional custom regex for requirement IDs
+                (default: built-in single-segment pattern, e.g. **REQ-001**:).
         """
         self.root_dir = Path(root_dir) if root_dir else Path.cwd()
         self.specs_dir = Path(specs_dir) if specs_dir else self.root_dir / "specs"
         self.tests_dir = Path(tests_dir) if tests_dir else self.root_dir / "tests"
         self.min_coverage = min_coverage
+        self.requirement_id_pattern = requirement_id_pattern
 
     def is_spec_provisional(self, spec_file: Path) -> bool:
         """Check if a spec is provisional and should be excluded from coverage.
@@ -136,7 +140,7 @@ class SpecCoverageLinter:
             SPEC ID if found, None otherwise
         """
         try:
-            doc = parse_markdown_file(spec_file)
+            doc = parse_markdown_file(spec_file, self.requirement_id_pattern)
             return doc.spec_id
         except Exception:
             return None
@@ -154,7 +158,7 @@ class SpecCoverageLinter:
             Set of fully qualified requirement IDs (SPEC-XXX/REQ-YYY) found in the spec
         """
         # Use AST parser for robust requirement extraction
-        doc = parse_markdown_file(spec_file)
+        doc = parse_markdown_file(spec_file, self.requirement_id_pattern)
 
         # Get requirements, excluding those in code blocks
         return doc.get_requirement_ids(include_code_blocks=False)

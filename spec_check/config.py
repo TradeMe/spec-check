@@ -245,4 +245,9 @@ def merge_config_with_args(config: Config, args: Any, command: str) -> dict[str,
         else:
             result["min_coverage"] = 100.0
 
+        # requirement_id_pattern: optional custom ID regex that overrides the
+        # built-in single-segment pattern to support multi-segment IDs (gh-51).
+        if "requirement_id_pattern" in cmd_config:
+            result["requirement_id_pattern"] = cmd_config["requirement_id_pattern"]
+
     return result
