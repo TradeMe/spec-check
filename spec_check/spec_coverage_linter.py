@@ -61,7 +61,7 @@ class SpecCoverageLinter:
     """Linter to validate that all spec requirements have corresponding tests."""
 
     # Pattern to match requirement IDs in spec files
-    REQ_PATTERN = re.compile(r"\*\*([A-Z]+-\d{3})\*\*:")
+    REQ_PATTERN = re.compile(r"\*\*([A-Z]+-\d{3})\*\*(?::)?")
 
     # Pattern to match SPEC ID in metadata
     SPEC_ID_PATTERN = re.compile(r"^\*\*ID\*\*:\s*(SPEC-\d+)", re.MULTILINE)

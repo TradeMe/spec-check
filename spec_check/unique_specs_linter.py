@@ -59,7 +59,7 @@ class UniqueSpecsLinter:
     SPEC_ID_PATTERN = re.compile(r"^\*\*ID\*\*:\s*(SPEC-\d+)", re.MULTILINE)
 
     # Pattern to match requirement IDs in spec files
-    REQ_PATTERN = re.compile(r"\*\*([A-Z]+-\d{3})\*\*:")
+    REQ_PATTERN = re.compile(r"\*\*([A-Z]+-\d{3})\*\*(?::)?")
 
     def __init__(
         self,
