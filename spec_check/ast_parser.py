@@ -171,7 +171,9 @@ class SpecExtractor:
 
     # Patterns for extracting information
     SPEC_ID_PATTERN = re.compile(r"\*\*ID\*\*:\s*([A-Z]+-\d+)")
-    REQ_ID_PATTERN = re.compile(r"\*\*([A-Z]+-\d{3})\*\*:")
+    # A requirement heading may be written as "**REQ-001**: text" or
+    # "**REQ-001**  text" (the colon is optional, the bold label is what marks it).
+    REQ_ID_PATTERN = re.compile(r"\*\*([A-Z]+-\d{3})\*\*(?::)?")
     METADATA_PATTERN = re.compile(r"\*\*([^*]+)\*\*:\s*(.+)")
 
     def __init__(self, file_path: Path):

@@ -74,6 +74,54 @@ Content here.
         assert "SPEC-100/NFR-001" in req_ids
         assert len(req_ids) == 3
 
+    def test_extract_requirements_without_colon(self):
+        """Test extracting requirements written without a trailing colon.
+
+        A requirement label is marked by the bold id, not by the colon that
+        may follow it. Specs written as "**REQ-001**  text" must be extracted
+        the same way as "**REQ-001**: text".
+        """
+        content = """# Test Spec
+
+**ID**: SPEC-100
+
+## Requirements (EARS Format)
+
+**REQ-001**  The system shall do something.
+
+**REQ-002**  WHEN condition, the system shall respond.
+
+**NFR-001**: The system shall be fast.
+"""
+        extractor = SpecExtractor(Path("test.md"))
+        doc = extractor.parse(content)
+
+        req_ids = doc.get_requirement_ids()
+        assert "SPEC-100/REQ-001" in req_ids
+        assert "SPEC-100/REQ-002" in req_ids
+        assert "SPEC-100/NFR-001" in req_ids
+        assert len(req_ids) == 3
+
+    def test_requirements_with_and_without_colon_are_both_extracted(self):
+        """Test that both colon and colon-less heading styles work together."""
+        content = """# Test Spec
+
+**ID**: SPEC-100
+
+## Requirements
+
+**REQ-001**: With a colon.
+
+**REQ-002**  Without a colon.
+"""
+        extractor = SpecExtractor(Path("test.md"))
+        doc = extractor.parse(content)
+
+        req_ids = doc.get_requirement_ids()
+        assert "SPEC-100/REQ-001" in req_ids
+        assert "SPEC-100/REQ-002" in req_ids
+        assert len(req_ids) == 2
+
     def test_requirements_in_code_blocks_excluded_by_default(self):
         """Test that requirements in code blocks are NOT included by default."""
         content = """# Test Spec
